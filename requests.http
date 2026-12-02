@@ -1,0 +1,109 @@
+@baseUrl = http://localhost:8080
+@accessToken = replace-after-login
+@adminToken = replace-with-admin-token
+@userId = replace-with-user-id
+
+### Register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"email":"trader@example.com","password":"PaperTrade123","displayName":"sample_trader"}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"trader@example.com","password":"PaperTrade123"}
+
+### Refresh token
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{"refreshToken":"replace-with-refresh-token"}
+
+### Logout
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+
+{"refreshToken":"replace-with-refresh-token"}
+
+### Current user
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{accessToken}}
+
+### Buy market order
+POST {{baseUrl}}/api/trade/buy
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"symbol":"BTCUSDT","quantity":"0.00100000","clientOrderId":"buy-btc-001"}
+
+### Sell market order
+POST {{baseUrl}}/api/trade/sell
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"symbol":"BTCUSDT","quantity":"0.00050000","clientOrderId":"sell-btc-001"}
+
+### Portfolio
+GET {{baseUrl}}/api/portfolio
+Authorization: Bearer {{accessToken}}
+
+### Trade history
+GET {{baseUrl}}/api/trades?page=0&size=20
+Authorization: Bearer {{accessToken}}
+
+### Watchlist
+GET {{baseUrl}}/api/watchlist
+Authorization: Bearer {{accessToken}}
+
+### Add to watchlist
+POST {{baseUrl}}/api/watchlist/ETHUSDT
+Authorization: Bearer {{accessToken}}
+
+### Remove from watchlist
+DELETE {{baseUrl}}/api/watchlist/ETHUSDT
+Authorization: Bearer {{accessToken}}
+
+### Leaderboard
+GET {{baseUrl}}/api/leaderboard?limit=50
+Authorization: Bearer {{accessToken}}
+
+### Realized PnL
+GET {{baseUrl}}/api/analytics/realized-pnl?symbol=BTCUSDT
+Authorization: Bearer {{accessToken}}
+
+### Latest price
+GET {{baseUrl}}/api/prices/BTCUSDT
+Authorization: Bearer {{accessToken}}
+
+### Price history
+GET {{baseUrl}}/api/prices/BTCUSDT/history?hours=24
+Authorization: Bearer {{accessToken}}
+
+### Active symbols
+GET {{baseUrl}}/api/symbols
+Authorization: Bearer {{accessToken}}
+
+### Admin: list pairs
+GET {{baseUrl}}/api/admin/pairs
+Authorization: Bearer {{adminToken}}
+
+### Admin: add/reactivate pair
+POST {{baseUrl}}/api/admin/pairs
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"symbol":"ADAUSDT"}
+
+### Admin: deactivate pair
+DELETE {{baseUrl}}/api/admin/pairs/ADAUSDT?force=false
+Authorization: Bearer {{adminToken}}
+
+### Admin: reset a user's portfolio
+POST {{baseUrl}}/api/admin/users/{{userId}}/reset-portfolio
+Authorization: Bearer {{adminToken}}
+
+### Admin: platform stats
+GET {{baseUrl}}/api/admin/stats
+Authorization: Bearer {{adminToken}}
