@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.0.40
+    environment:
+      MYSQL_DATABASE: crypto_sim
+      MYSQL_USER: crypto_sim
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-crypto_sim}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_only}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-local_root_only}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4.2-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/crypto_sim?connectionTimeZone=UTC&sessionVariables=innodb_lock_wait_timeout=5
+      SPRING_DATASOURCE_USERNAME: crypto_sim
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-crypto_sim}
+      SPRING_DATA_REDIS_HOST: redis
+      APP_PRICE_INGEST_ENABLED: ${APP_PRICE_INGEST_ENABLED:-true}
+      APP_BINANCE_WS_BASE_URL: ${APP_BINANCE_WS_BASE_URL:-wss://stream.binance.com:9443}
+      APP_BINANCE_REST_BASE_URL: ${APP_BINANCE_REST_BASE_URL:-https://api.binance.com}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
