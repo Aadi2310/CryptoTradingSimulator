@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: crypto-trading-simulator
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/crypto_sim?connectionTimeZone=UTC&sessionVariables=innodb_lock_wait_timeout=5}
+    username: ${SPRING_DATASOURCE_USERNAME:crypto_sim}
+    password: ${SPRING_DATASOURCE_PASSWORD:crypto_sim}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      use-big-decimal-for-floats: true
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  shutdown: graceful
+  tomcat:
+    max-swallow-size: 64KB
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: db
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  trading:
+    default-pairs: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT
+    min-notional-usd: "1.00"
+    max-quantity: "1000000000"
+    watchlist-max: 50
+  auth:
+    initial-balance: "10000.00"
+  price:
+    ingest-enabled: ${APP_PRICE_INGEST_ENABLED:true}
+    seed-on-startup: true
+    stale-after: PT10S
+  binance:
+    ws-base-url: ${APP_BINANCE_WS_BASE_URL:wss://stream.binance.com:9443}
+    rest-base-url: ${APP_BINANCE_REST_BASE_URL:https://api.binance.com}
